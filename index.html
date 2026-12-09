@@ -1,0 +1,1954 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Il Recinto delle Pecore - Raggruppamenti per 5 e per 10</title>
+  <!-- Font scolastico arrotondato ad alta leggibilità -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --sky-top: #dff4ff;
+      --sky-bottom: #f3fbff;
+      --grass-1: #7fd157;
+      --grass-2: #6bc247;
+      --wood-main: #a96c38;
+      --wood-dark: #7d4a21;
+      --wood-light: #c98952;
+      --text-dark: #25364a;
+      --text-muted: #5a6d82;
+      --accent-blue: #2d8cff;
+      --accent-purple: #8b5cf6;
+      --accent-green: #16a34a;
+      --accent-orange: #ff8a2b;
+      --shadow-soft: 0 6px 18px rgba(37, 54, 74, 0.10);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Fredoka', 'Nunito', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 100%);
+      color: var(--text-dark);
+    }
+
+    /* Layout principale massimizzato per LIM e tablet */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      padding: 6px 10px 8px 10px;
+      gap: 6px;
+      max-width: 1700px;
+      margin: 0 auto;
+    }
+
+    /* Barra superiore snella senza spoiler del totale */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(6px);
+      border-radius: 16px;
+      padding: 6px 12px;
+      box-shadow: var(--shadow-soft);
+      border: 2px solid #e3f0fa;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-icon {
+      font-size: 1.55rem;
+      line-height: 1;
+    }
+
+    .brand-title {
+      font-size: clamp(1rem, 1.8vw, 1.3rem);
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    .top-center-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: clamp(0.85rem, 1.4vw, 1rem);
+      font-weight: 700;
+      color: #ffffff;
+      background: var(--accent-blue);
+      box-shadow: 0 3px 0 #1b65c4;
+    }
+
+    .mode-pill.mode-10 {
+      background: var(--accent-purple);
+      box-shadow: 0 3px 0 #6838d6;
+    }
+
+    .mystery-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: clamp(0.85rem, 1.4vw, 1rem);
+      font-weight: 700;
+      background: #fef3c7;
+      color: #92400e;
+      border: 2px solid #fcd34d;
+    }
+
+    .mystery-pill.revealed {
+      background: #dcfce7;
+      color: #166534;
+      border-color: #4ade80;
+    }
+
+    .teacher-btn {
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--text-dark);
+      font-family: inherit;
+      font-size: clamp(0.82rem, 1.3vw, 0.95rem);
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 2px 0 #cbd5e1;
+      transition: all 0.15s ease;
+    }
+
+    .teacher-btn:hover {
+      background: #eef6ff;
+      border-color: #93c5fd;
+    }
+
+    .teacher-btn:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    /* Area centrale: Recinto massimizzato */
+    .pasture-wrapper {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      border-radius: 22px;
+      padding: 10px;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          var(--wood-main) 0px,
+          var(--wood-main) 26px,
+          var(--wood-dark) 26px,
+          var(--wood-dark) 30px,
+          var(--wood-light) 30px,
+          var(--wood-light) 34px
+        );
+      box-shadow:
+        0 10px 24px rgba(61, 36, 12, 0.20),
+        inset 0 0 0 4px var(--wood-dark);
+      display: flex;
+    }
+
+    .pasture-inner {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, #8be063 0%, var(--grass-1) 60%, var(--grass-2) 100%);
+      box-shadow: inset 0 0 24px rgba(34, 92, 22, 0.25);
+    }
+
+    canvas#pastureCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    /* Toast feedback didattico */
+    .feedback-toast {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--text-dark);
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: clamp(0.9rem, 1.7vw, 1.15rem);
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+      border: 3px solid var(--accent-blue);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 15;
+      text-align: center;
+      max-width: 92%;
+    }
+
+    .feedback-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .feedback-toast.success {
+      border-color: var(--accent-green);
+      background: #ecfdf5;
+      color: #0d6e43;
+    }
+
+    .feedback-toast.hint {
+      border-color: var(--accent-orange);
+      background: #fff7ed;
+      color: #9a3412;
+    }
+
+    .feedback-toast.warn {
+      border-color: #ef4444;
+      background: #fef2f2;
+      color: #991b1b;
+    }
+
+    /* Badge conteggio live (Modalità Aiuto) */
+    .live-counter-pill {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 3px solid var(--accent-blue);
+      border-radius: 16px;
+      padding: 6px 14px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      box-shadow: 0 6px 14px rgba(0,0,0,0.14);
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.9);
+      transition: all 0.15s ease;
+      z-index: 14;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .live-counter-pill.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .live-counter-pill.exact {
+      border-color: var(--accent-green);
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .live-counter-pill.over {
+      border-color: #ef4444;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    /* Numero cumulativo gigante durante lo Skip Counting */
+    .big-count-overlay {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.5);
+      background: rgba(255, 255, 255, 0.94);
+      border: 6px solid #f59e0b;
+      color: #b45309;
+      font-size: clamp(3rem, 8vw, 5.5rem);
+      font-weight: 800;
+      min-width: 130px;
+      padding: 8px 28px;
+      border-radius: 30px;
+      text-align: center;
+      box-shadow: 0 16px 36px rgba(0,0,0,0.25);
+      pointer-events: none;
+      opacity: 0;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 18;
+    }
+
+    .big-count-overlay.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    /* Pannello Controllo Successivo / Indovina / Skip Counting */
+    .verify-bar {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%) translateY(130%);
+      background: rgba(255, 255, 255, 0.98);
+      border: 4px solid #f59e0b;
+      border-radius: 22px;
+      padding: 12px 16px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.24);
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: min(94%, 760px);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .verify-bar.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .verify-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: 10px;
+    }
+
+    .verify-title {
+      font-size: clamp(0.98rem, 1.8vw, 1.25rem);
+      font-weight: 700;
+      color: #92400e;
+      text-align: center;
+      flex: 1;
+    }
+
+    .close-mini-btn {
+      border: none;
+      background: #f1f5f9;
+      color: #475569;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .guess-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .guess-prompt {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .guess-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .guess-chip {
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--text-dark);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      min-width: 48px;
+      padding: 6px 10px;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 2px 0 #cbd5e1;
+      transition: all 0.14s ease;
+    }
+
+    .guess-chip:hover {
+      background: #f0f9ff;
+      border-color: #38bdf8;
+    }
+
+    .guess-chip.selected {
+      background: #3b82f6;
+      color: #ffffff;
+      border-color: #1d4ed8;
+      box-shadow: 0 2px 0 #1d4ed8;
+    }
+
+    .guess-chip.correct {
+      background: #22c55e;
+      color: #ffffff;
+      border-color: #15803d;
+    }
+
+    .verify-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .skip-btn {
+      border: none;
+      background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: clamp(0.95rem, 1.6vw, 1.1rem);
+      font-weight: 700;
+      padding: 9px 18px;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #15803d;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .skip-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #15803d;
+    }
+
+    .skip-sequence {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      max-height: 82px;
+      overflow-y: auto;
+    }
+
+    .skip-chip {
+      background: #f1f5f9;
+      color: #64748b;
+      font-weight: 700;
+      font-size: 0.98rem;
+      padding: 4px 10px;
+      border-radius: 10px;
+      border: 2px solid #cbd5e1;
+      transition: all 0.2s ease;
+    }
+
+    .skip-chip.lit {
+      background: #fef08a;
+      color: #854d0e;
+      border-color: #eab308;
+      transform: scale(1.1);
+    }
+
+    .skip-chip.extra {
+      background: #fee2e2;
+      color: #991b1b;
+      border-color: #f87171;
+    }
+
+    /* Barra inferiore: Gruppi formati, Colori, Strumenti rapidi */
+    .bottom-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 16px;
+      padding: 7px 12px;
+      box-shadow: var(--shadow-soft);
+      border: 2px solid #e3f0fa;
+      flex-shrink: 0;
+    }
+
+    .stats-panel {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stat-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #f4f9ff;
+      border: 2px solid #dcebfa;
+      border-radius: 12px;
+      padding: 5px 12px;
+    }
+
+    .stat-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .stat-value {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    .group-dots {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+      max-width: 180px;
+    }
+
+    .group-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid rgba(0, 0, 0, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    /* Tavolozza colori */
+    .palette {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: #f8fafc;
+      padding: 5px 10px;
+      border-radius: 14px;
+      border: 2px solid #e2e8f0;
+    }
+
+    .swatch {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.22);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .swatch.active {
+      transform: scale(1.22);
+      box-shadow: 0 0 0 3px var(--text-dark);
+    }
+
+    /* Strumenti rapidi */
+    .tools-panel {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tool-btn {
+      border: 2px solid #d7e5f2;
+      background: #ffffff;
+      color: var(--text-dark);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 2px 0 #d7e5f2;
+      transition: all 0.14s ease;
+    }
+
+    .tool-btn:hover {
+      background: #f1f7fd;
+    }
+
+    .tool-btn:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    .tool-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .tool-btn.verify-primary {
+      background: linear-gradient(180deg, #ffb020 0%, #f59e0b 100%);
+      border-color: #d97706;
+      color: #ffffff;
+      box-shadow: 0 3px 0 #b45309;
+    }
+
+    .tool-btn.verify-primary:hover {
+      filter: brightness(1.04);
+    }
+
+    /* MODALE DOCENTE (Impostazioni riservate) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      border-radius: 24px;
+      width: min(100%, 520px);
+      max-height: 92dvh;
+      overflow-y: auto;
+      padding: 20px 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.30);
+      border: 3px solid #dbeafe;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid #f1f5f9;
+      padding-bottom: 10px;
+    }
+
+    .modal-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .modal-label {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #eaf3fb;
+      padding: 5px;
+      border-radius: 14px;
+      border: 2px solid #d4e6f7;
+      gap: 6px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--accent-blue);
+      color: #ffffff;
+      box-shadow: 0 3px 0 #1b65c4;
+    }
+
+    .seg-btn.active.mode-10 {
+      background: var(--accent-purple);
+      box-shadow: 0 3px 0 #6838d6;
+    }
+
+    .tens-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .ten-btn {
+      border: 2px solid #d7e5f2;
+      background: #ffffff;
+      color: var(--text-dark);
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 700;
+      padding: 10px 4px;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 2px 0 #d7e5f2;
+      transition: all 0.14s ease;
+    }
+
+    .ten-btn.active {
+      background: var(--accent-orange);
+      border-color: #e06d12;
+      color: #ffffff;
+      box-shadow: 0 3px 0 #c75b08;
+    }
+
+    .random-btn {
+      width: 100%;
+      border: 2px dashed #8b5cf6;
+      background: #f5f3ff;
+      color: #6d28d9;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 10px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .random-btn:hover {
+      background: #ede9fe;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 10px 14px;
+    }
+
+    .toggle-text {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    .switch-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      background: #cbd5e1;
+      color: #334155;
+      min-width: 64px;
+    }
+
+    .switch-btn.on {
+      background: #22c55e;
+      color: #ffffff;
+    }
+
+    .apply-btn {
+      border: none;
+      background: linear-gradient(180deg, #2d8cff 0%, #1d6fe0 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 1.1rem;
+      font-weight: 700;
+      padding: 12px;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #1554b0;
+    }
+
+    .apply-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #1554b0;
+    }
+
+    @media (max-width: 780px) {
+      .brand-title {
+        display: none;
+      }
+      .stat-label {
+        display: none;
+      }
+      .group-dots {
+        display: none;
+      }
+      .swatch {
+        width: 26px;
+        height: 26px;
+      }
+      .tool-btn span.btn-text {
+        display: none;
+      }
+      .tool-btn.verify-primary span.btn-text {
+        display: inline;
+      }
+      .pasture-wrapper {
+        padding: 7px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- BARRA SUPERIORE (Nessuna anteprima del numero totale di pecore!) -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">🐑</span>
+        <span class="brand-title">Il Recinto delle Pecore</span>
+      </div>
+
+      <div class="top-center-badges">
+        <div id="modeBadge" class="mode-pill">🖐️ Gruppi da 5</div>
+        <div id="mysteryBadge" class="mystery-pill">❓ Quante pecore sono?</div>
+      </div>
+
+      <button id="btnOpenTeacher" class="teacher-btn" type="button" title="Impostazioni Docente">
+        <span>⚙️</span><span>Docente</span>
+      </button>
+    </header>
+
+    <!-- AREA RECINTO CON CANVAS -->
+    <main class="pasture-wrapper">
+      <div class="pasture-inner" id="pastureInner">
+        <canvas id="pastureCanvas"></canvas>
+
+        <!-- Toast di feedback didattico -->
+        <div id="feedbackToast" class="feedback-toast" role="status" aria-live="polite"></div>
+
+        <!-- Contatore live (solo se Aiuto = ON) -->
+        <div id="liveCounterPill" class="live-counter-pill">
+          <span>🐑 Nel cerchio:</span>
+          <span id="liveCounterValue">0</span>
+        </div>
+
+        <!-- Numero cumulativo grande durante lo Skip Counting -->
+        <div id="bigCountOverlay" class="big-count-overlay">10</div>
+
+        <!-- Pannello Controllo Successivo / Indovina / Skip Counting -->
+        <div id="verifyBar" class="verify-bar">
+          <div class="verify-header">
+            <span class="verify-title" id="verifyTitle">🔍 Quante pecore ci sono in tutto nel recinto?</span>
+            <button id="btnCloseVerify" class="close-mini-btn" type="button" aria-label="Chiudi">✕</button>
+          </div>
+
+          <!-- Fase 1: Il bambino prova a indovinare il totale prima di verificare -->
+          <div id="guessSection" class="guess-section">
+            <span class="guess-prompt">Prova a indovinare il numero totale, poi premi "Conta insieme!"</span>
+            <div id="guessGrid" class="guess-grid"></div>
+          </div>
+
+          <!-- Sequenza conteggio a salti -->
+          <div id="skipSequence" class="skip-sequence"></div>
+
+          <div class="verify-actions">
+            <button id="btnSkipCount" class="skip-btn" type="button">
+              <span>🔊</span> Conta insieme e scopri!
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- BARRA INFERIORE -->
+    <footer class="bottom-bar">
+      <!-- Contatore SOLO dei gruppi formati (senza rivelare il totale!) -->
+      <div class="stats-panel">
+        <div class="stat-box">
+          <span class="stat-label" id="groupsLabel">Gruppi da 5 formati:</span>
+          <span class="stat-value" id="groupsCountText">0</span>
+          <div class="group-dots" id="groupDots"></div>
+        </div>
+      </div>
+
+      <!-- Tavolozza colori spessi -->
+      <div class="palette" id="colorPalette" aria-label="Scegli il colore della linea"></div>
+
+      <!-- Strumenti rapidi -->
+      <div class="tools-panel">
+        <button id="btnUndo" class="tool-btn" type="button" title="Annulla ultimo gruppo" disabled>
+          <span>↩️</span><span class="btn-text">Annulla</span>
+        </button>
+        <button id="btnClear" class="tool-btn" type="button" title="Pulisci tutti i gruppi">
+          <span>🧹</span><span class="btn-text">Pulisci</span>
+        </button>
+        <button id="btnShuffle" class="tool-btn" type="button" title="Mescola le pecore">
+          <span>🔀</span><span class="btn-text">Mescola</span>
+        </button>
+        <button id="btnVerify" class="tool-btn verify-primary" type="button" title="Controlla e scopri il totale">
+          <span>🔍</span><span class="btn-text">Verifica</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- MODALE IMPOSTAZIONI DOCENTE -->
+  <div id="teacherModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span class="modal-title" id="modalTitle">⚙️ Pannello Docente</span>
+        <button id="btnCloseModal" class="close-mini-btn" type="button" aria-label="Chiudi">✕</button>
+      </div>
+
+      <div class="modal-section">
+        <span class="modal-label">1. Tipo di raggruppamento</span>
+        <div class="segmented">
+          <button id="modalMode5" class="seg-btn active" type="button">🖐️ Gruppi da 5</button>
+          <button id="modalMode10" class="seg-btn" type="button">🙌 Gruppi da 10</button>
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <span class="modal-label">2. Quante pecore mettere nel recinto? (nascosto ai bambini)</span>
+        <div id="tensGrid" class="tens-grid"></div>
+        <button id="btnRandomTen" class="random-btn" type="button">🎲 Scegli una decina a sorpresa!</button>
+      </div>
+
+      <div class="modal-section">
+        <div class="toggle-row">
+          <span class="toggle-text">💡 Aiuto conteggio mentre disegno</span>
+          <button id="toggleHelpBtn" class="switch-btn on" type="button">ON</button>
+        </div>
+        <div class="toggle-row">
+          <span class="toggle-text">🔊 Audio e Voce guida</span>
+          <button id="toggleAudioBtn" class="switch-btn on" type="button">ON</button>
+        </div>
+      </div>
+
+      <button id="btnApplyTeacher" class="apply-btn" type="button">✅ Applica e inizia nel recinto</button>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * IL RECINTO DELLE PECORE - Versione Controllo Successivo & Decine fino a 100
+     * - Nessuna anteprima del totale delle pecore durante il lavoro.
+     * - Pannello Docente discreto per scegliere 10..100 pecore (o casuale) e gruppi da 5 o 10.
+     * - Distribuzione organica su griglia con jitter anti-sovrapposizione fino a 100 pecore.
+     * - Controllo successivo con tentativo di risposta, Skip Counting animato e verifica pecore libere.
+     */
+    (function () {
+      const TENS = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
+
+      const PALETTE = [
+        { name: 'Rosso',     stroke: '#ef4444', fill: 'rgba(239, 68, 68, 0.16)' },
+        { name: 'Blu',       stroke: '#2563eb', fill: 'rgba(37, 99, 235, 0.16)' },
+        { name: 'Viola',     stroke: '#9333ea', fill: 'rgba(147, 51, 234, 0.16)' },
+        { name: 'Arancione', stroke: '#f97316', fill: 'rgba(249, 115, 22, 0.17)' },
+        { name: 'Fucsia',    stroke: '#ec4899', fill: 'rgba(236, 72, 153, 0.16)' },
+        { name: 'Azzurro',   stroke: '#06b6d4', fill: 'rgba(6, 182, 212, 0.16)' }
+      ];
+
+      const state = {
+        totalSheep: 20,
+        groupSize: 5,
+        colorIndex: 0,
+        helpMode: true,
+        audioEnabled: true,
+        totalRevealed: false,
+        selectedGuess: null,
+        highlightFreeSheep: false,
+        sheep: [],
+        groups: [],
+        flowers: [],
+        isDrawing: false,
+        activePointerId: null,
+        currentPath: [],
+        rejectedPath: null,
+        confetti: [],
+        skipCounting: false,
+        skipTimers: []
+      };
+
+      // Draft impostazioni nel pannello docente
+      let draftTotal = state.totalSheep;
+      let draftGroupSize = state.groupSize;
+
+      // Riferimenti DOM
+      const canvas = document.getElementById('pastureCanvas');
+      const ctx = canvas.getContext('2d');
+      const pastureInner = document.getElementById('pastureInner');
+
+      const modeBadge = document.getElementById('modeBadge');
+      const mysteryBadge = document.getElementById('mysteryBadge');
+      const btnOpenTeacher = document.getElementById('btnOpenTeacher');
+
+      const groupsLabel = document.getElementById('groupsLabel');
+      const groupsCountText = document.getElementById('groupsCountText');
+      const groupDotsEl = document.getElementById('groupDots');
+      const colorPaletteEl = document.getElementById('colorPalette');
+
+      const btnUndo = document.getElementById('btnUndo');
+      const btnClear = document.getElementById('btnClear');
+      const btnShuffle = document.getElementById('btnShuffle');
+      const btnVerify = document.getElementById('btnVerify');
+
+      const feedbackToast = document.getElementById('feedbackToast');
+      const liveCounterPill = document.getElementById('liveCounterPill');
+      const liveCounterValue = document.getElementById('liveCounterValue');
+      const bigCountOverlay = document.getElementById('bigCountOverlay');
+
+      const verifyBar = document.getElementById('verifyBar');
+      const verifyTitle = document.getElementById('verifyTitle');
+      const btnCloseVerify = document.getElementById('btnCloseVerify');
+      const guessSection = document.getElementById('guessSection');
+      const guessGrid = document.getElementById('guessGrid');
+      const skipSequenceEl = document.getElementById('skipSequence');
+      const btnSkipCount = document.getElementById('btnSkipCount');
+
+      // Modale docente
+      const teacherModal = document.getElementById('teacherModal');
+      const btnCloseModal = document.getElementById('btnCloseModal');
+      const modalMode5 = document.getElementById('modalMode5');
+      const modalMode10 = document.getElementById('modalMode10');
+      const tensGrid = document.getElementById('tensGrid');
+      const btnRandomTen = document.getElementById('btnRandomTen');
+      const toggleHelpBtn = document.getElementById('toggleHelpBtn');
+      const toggleAudioBtn = document.getElementById('toggleAudioBtn');
+      const btnApplyTeacher = document.getElementById('btnApplyTeacher');
+
+      let canvasWidth = 800;
+      let canvasHeight = 500;
+      let toastTimeout = null;
+      let audioCtx = null;
+
+      // --- AUDIO E VOCE GUIDA ---
+      function ensureAudio() {
+        if (!state.audioEnabled) return null;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+      }
+
+      function playTone(freq, duration = 0.16, type = 'sine', volume = 0.14, delay = 0) {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime + delay;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(volume, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      function playSuccessSound() {
+        playTone(523.25, 0.13, 'triangle', 0.15, 0);
+        playTone(659.25, 0.13, 'triangle', 0.15, 0.08);
+        playTone(783.99, 0.20, 'triangle', 0.17, 0.16);
+      }
+
+      function playHintSound() {
+        playTone(330, 0.13, 'sine', 0.12, 0);
+        playTone(293.66, 0.16, 'sine', 0.10, 0.09);
+      }
+
+      function playVictorySound() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => playTone(n, 0.22, 'triangle', 0.17, i * 0.09));
+      }
+
+      function speakText(text) {
+        if (!state.audioEnabled) return;
+        if ('speechSynthesis' in window) {
+          try {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(String(text));
+            utter.lang = 'it-IT';
+            utter.rate = 0.96;
+            utter.pitch = 1.08;
+            window.speechSynthesis.speak(utter);
+          } catch (e) { /* fallback silenzioso */ }
+        }
+      }
+
+      function showToast(message, type = 'hint', duration = 3000) {
+        clearTimeout(toastTimeout);
+        feedbackToast.textContent = message;
+        feedbackToast.className = `feedback-toast show ${type}`;
+        toastTimeout = setTimeout(() => {
+          feedbackToast.classList.remove('show');
+        }, duration);
+      }
+
+      // --- CANVAS RESPONSIVE ---
+      function resizeCanvas() {
+        const rect = pastureInner.getBoundingClientRect();
+        canvasWidth = Math.max(220, rect.width);
+        canvasHeight = Math.max(180, rect.height);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(canvasWidth * dpr);
+        canvas.height = Math.floor(canvasHeight * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      // --- RAGGIO ADATTIVO E DISTRIBUZIONE ORGANICA FINO A 100 PECORE ---
+      function getSheepRadius() {
+        const area = canvasWidth * canvasHeight;
+        // Scala fluida da 10 fino a 100 pecore
+        const densityFactor = state.totalSheep >= 70 ? 11.2 : (state.totalSheep >= 40 ? 12.2 : 13.5);
+        const base = Math.sqrt(area / (state.totalSheep * densityFactor));
+        return Math.max(11.5, Math.min(27, base));
+      }
+
+      function generateFlowers() {
+        state.flowers = [];
+        const colors = ['#ffffff', '#fef08a', '#fbcfe8', '#bae6fd'];
+        for (let i = 0; i < 24; i++) {
+          state.flowers.push({
+            nx: 0.03 + Math.random() * 0.94,
+            ny: 0.04 + Math.random() * 0.92,
+            color: colors[i % colors.length],
+            size: 2.5 + Math.random() * 2.8
+          });
+        }
+      }
+
+      function generateSheep() {
+        stopSkipCounting();
+        closeVerifyBar();
+        state.groups = [];
+        state.currentPath = [];
+        state.rejectedPath = null;
+        state.confetti = [];
+        state.totalRevealed = false;
+        state.selectedGuess = null;
+        state.highlightFreeSheep = false;
+        state.sheep = [];
+
+        // Griglia organica con jitter: garantisce zero sovrapposizioni anche con 100 pecore!
+        const aspect = canvasWidth / canvasHeight;
+        let cols = Math.ceil(Math.sqrt(state.totalSheep * aspect));
+        let rows = Math.ceil(state.totalSheep / cols);
+        while (cols * rows < state.totalSheep) cols++;
+
+        const marginX = 0.055;
+        const marginY = 0.065;
+        const usableW = 1 - marginX * 2;
+        const usableH = 1 - marginY * 2;
+        const cellW = usableW / cols;
+        const cellH = usableH / rows;
+
+        // Crea tutte le celle e mescolale per distribuzione naturale
+        const cells = [];
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            cells.push({ r, c });
+          }
+        }
+        for (let i = cells.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [cells[i], cells[j]] = [cells[j], cells[i]];
+        }
+
+        // Jitter controllato (max 28% della cella) per aspetto naturale ma sempre cerchiabile
+        const jitterFactor = state.totalSheep >= 70 ? 0.22 : 0.28;
+
+        for (let i = 0; i < state.totalSheep; i++) {
+          const cell = cells[i];
+          const jx = (Math.random() - 0.5) * 2 * cellW * jitterFactor;
+          const jy = (Math.random() - 0.5) * 2 * cellH * jitterFactor;
+          const nx = Math.max(0.04, Math.min(0.96, marginX + (cell.c + 0.5) * cellW + jx));
+          const ny = Math.max(0.05, Math.min(0.95, marginY + (cell.r + 0.5) * cellH + jy));
+
+          state.sheep.push({
+            id: i,
+            nx,
+            ny,
+            facing: Math.random() < 0.5 ? -1 : 1,
+            groupedBy: null,
+            bounceAmp: 0,
+            bouncePhase: Math.random() * Math.PI * 2
+          });
+        }
+
+        generateFlowers();
+        updateUI();
+      }
+
+      // --- GEOMETRIA RAY-CASTING ---
+      function isPointInPolygon(px, py, polygon) {
+        if (polygon.length < 3) return false;
+        let inside = false;
+        for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+          const xi = polygon[i].nx, yi = polygon[i].ny;
+          const xj = polygon[j].nx, yj = polygon[j].ny;
+          const intersect = ((yi > py) !== (yj > py)) &&
+            (px < (xj - xi) * (py - yi) / ((yj - yi) || 1e-9) + xi);
+          if (intersect) inside = !inside;
+        }
+        return inside;
+      }
+
+      function computeCentroid(points) {
+        let sx = 0, sy = 0;
+        for (const p of points) { sx += p.nx; sy += p.ny; }
+        return { nx: sx / points.length, ny: sy / points.length };
+      }
+
+      // --- POINTER EVENTS (LIM, TABLET, SMARTPHONE, PC) ---
+      function getNormalizedPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const x = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+        const y = Math.max(0, Math.min(rect.height, e.clientY - rect.top));
+        return { nx: x / rect.width, ny: y / rect.height };
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (state.skipCounting) return;
+        e.preventDefault();
+        ensureAudio();
+        canvas.setPointerCapture(e.pointerId);
+        state.isDrawing = true;
+        state.activePointerId = e.pointerId;
+        state.rejectedPath = null;
+        state.highlightFreeSheep = false;
+        state.currentPath = [getNormalizedPos(e)];
+        updateLiveCounter();
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!state.isDrawing || e.pointerId !== state.activePointerId) return;
+        e.preventDefault();
+        const pos = getNormalizedPos(e);
+        const last = state.currentPath[state.currentPath.length - 1];
+        const distPx = Math.hypot((pos.nx - last.nx) * canvasWidth, (pos.ny - last.ny) * canvasHeight);
+        if (distPx >= 5) {
+          state.currentPath.push(pos);
+          updateLiveCounter();
+        }
+      });
+
+      function finishDrawing(e) {
+        if (!state.isDrawing || (e && e.pointerId !== state.activePointerId)) return;
+        state.isDrawing = false;
+        state.activePointerId = null;
+        liveCounterPill.classList.remove('visible', 'exact', 'over');
+
+        if (state.currentPath.length < 5) {
+          state.currentPath = [];
+          return;
+        }
+        evaluateDrawnGroup(state.currentPath);
+        state.currentPath = [];
+      }
+
+      canvas.addEventListener('pointerup', finishDrawing);
+      canvas.addEventListener('pointercancel', finishDrawing);
+
+      function updateLiveCounter() {
+        if (!state.helpMode || !state.isDrawing || state.currentPath.length < 3) {
+          liveCounterPill.classList.remove('visible');
+          return;
+        }
+        let freeInside = 0;
+        for (const s of state.sheep) {
+          if (s.groupedBy === null && isPointInPolygon(s.nx, s.ny, state.currentPath)) {
+            freeInside++;
+          }
+        }
+        liveCounterValue.textContent = freeInside;
+        liveCounterPill.classList.add('visible');
+        liveCounterPill.classList.toggle('exact', freeInside === state.groupSize);
+        liveCounterPill.classList.toggle('over', freeInside > state.groupSize);
+      }
+
+      // --- VALUTAZIONE GRUPPO ---
+      function evaluateDrawnGroup(path) {
+        const insideFree = [];
+        const insideAlready = [];
+
+        for (const s of state.sheep) {
+          if (isPointInPolygon(s.nx, s.ny, path)) {
+            if (s.groupedBy === null) insideFree.push(s);
+            else insideAlready.push(s);
+          }
+        }
+
+        if (insideFree.length === 0 && insideAlready.length === 0) return;
+
+        if (insideAlready.length > 0) {
+          triggerRejectedPath(path);
+          playHintSound();
+          showToast('Attenzione! Circonda solo pecore ancora libere! 🐑', 'warn', 3000);
+          return;
+        }
+
+        const count = insideFree.length;
+        const target = state.groupSize;
+
+        if (count === target) {
+          const groupId = Date.now() + Math.random();
+          const color = PALETTE[state.colorIndex];
+          insideFree.forEach(s => {
+            s.groupedBy = groupId;
+            s.bounceAmp = 1;
+          });
+
+          const centroid = computeCentroid(insideFree.map(s => ({ nx: s.nx, ny: s.ny })));
+          state.groups.push({
+            id: groupId,
+            points: path.slice(),
+            color,
+            sheepIds: insideFree.map(s => s.id),
+            centroid,
+            highlight: 0
+          });
+
+          state.colorIndex = (state.colorIndex + 1) % PALETTE.length;
+          renderPalette();
+          playSuccessSound();
+          showToast(`Bravo! Hai formato un gruppo da ${target}! ⭐`, 'success', 2200);
+          updateUI();
+
+          // Controllo completamento: tutte le pecore sono raggruppate!
+          const remaining = state.sheep.filter(s => s.groupedBy === null).length;
+          if (remaining === 0) {
+            playVictorySound();
+            spawnConfetti();
+            openVerifyBar(true);
+          }
+        } else {
+          triggerRejectedPath(path);
+          playHintSound();
+          const diff = Math.abs(target - count);
+          if (count < target) {
+            const msg = diff === 1
+              ? `Ne hai prese ${count}, ne manca 1 per fare ${target}!`
+              : `Ne hai prese ${count}, ne mancano ${diff} per fare ${target}!`;
+            showToast(msg, 'hint', 3400);
+            speakText(msg);
+          } else {
+            const msg = diff === 1
+              ? `Ne hai prese ${count}, ce n'è 1 di troppo!`
+              : `Ne hai prese ${count}, ce ne sono ${diff} di troppo!`;
+            showToast(msg, 'hint', 3400);
+            speakText(msg);
+          }
+        }
+      }
+
+      function triggerRejectedPath(path) {
+        state.rejectedPath = {
+          points: path.slice(),
+          color: PALETTE[state.colorIndex].stroke,
+          alpha: 1,
+          flashTime: 0
+        };
+      }
+
+      // --- CONTROLLO SUCCESSIVO & SKIP COUNTING ---
+      function openVerifyBar(allCompleted = false) {
+        stopSkipCounting();
+        state.selectedGuess = null;
+        skipSequenceEl.innerHTML = '';
+
+        const freeCount = state.sheep.filter(s => s.groupedBy === null).length;
+        if (allCompleted || freeCount === 0) {
+          verifyTitle.textContent = `🎉 Hai raggruppato tutte le pecore in ${state.groups.length} gruppi da ${state.groupSize}! Quante sono in tutto?`;
+        } else {
+          verifyTitle.textContent = `🔍 Verifica: hai formato ${state.groups.length} gruppi da ${state.groupSize}. Quante pecore ci sono in tutto?`;
+        }
+
+        // Genera pulsanti decine 10..100 per far provare a indovinare il bambino
+        guessGrid.innerHTML = '';
+        TENS.forEach(num => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'guess-chip';
+          btn.textContent = num;
+          btn.dataset.val = num;
+          btn.addEventListener('click', () => {
+            state.selectedGuess = num;
+            guessGrid.querySelectorAll('.guess-chip').forEach(b => {
+              b.classList.toggle('selected', b === btn);
+            });
+            playTone(480, 0.08, 'sine', 0.1);
+          });
+          guessGrid.appendChild(btn);
+        });
+
+        guessSection.style.display = 'flex';
+        verifyBar.classList.add('show');
+      }
+
+      function closeVerifyBar() {
+        stopSkipCounting();
+        verifyBar.classList.remove('show');
+        state.highlightFreeSheep = false;
+      }
+
+      function stopSkipCounting() {
+        state.skipCounting = false;
+        state.skipTimers.forEach(t => clearTimeout(t));
+        state.skipTimers = [];
+        state.groups.forEach(g => g.highlight = 0);
+        bigCountOverlay.classList.remove('show');
+      }
+
+      function runSkipCountingAndReveal() {
+        stopSkipCounting();
+        state.skipCounting = true;
+        state.highlightFreeSheep = false;
+
+        // Ordina i gruppi da sinistra a destra
+        const ordered = [...state.groups].sort((a, b) => a.centroid.nx - b.centroid.nx);
+        const freeSheep = state.sheep.filter(s => s.groupedBy === null);
+
+        // Prepara i chip della sequenza
+        skipSequenceEl.innerHTML = '';
+        ordered.forEach((_, idx) => {
+          const val = (idx + 1) * state.groupSize;
+          const chip = document.createElement('span');
+          chip.className = 'skip-chip';
+          chip.id = `skip-chip-${idx}`;
+          chip.textContent = val;
+          skipSequenceEl.appendChild(chip);
+        });
+
+        const stepMs = ordered.length > 10 ? 720 : 880;
+
+        ordered.forEach((group, idx) => {
+          const timer = setTimeout(() => {
+            group.highlight = 1;
+            state.sheep.forEach(s => {
+              if (s.groupedBy === group.id) s.bounceAmp = 1;
+            });
+            const chip = document.getElementById(`skip-chip-${idx}`);
+            if (chip) chip.classList.add('lit');
+
+            const val = (idx + 1) * state.groupSize;
+            bigCountOverlay.textContent = val;
+            bigCountOverlay.classList.add('show');
+
+            playTone(392 + Math.min(idx, 12) * 42, 0.20, 'triangle', 0.16, 0);
+            speakText(val);
+          }, idx * stepMs);
+          state.skipTimers.push(timer);
+        });
+
+        const endDelay = ordered.length * stepMs + 450;
+        const endTimer = setTimeout(() => {
+          state.skipCounting = false;
+          state.totalRevealed = true;
+          bigCountOverlay.classList.remove('show');
+
+          // Evidenzia il bottone corretto nella griglia indovinello
+          guessGrid.querySelectorAll('.guess-chip').forEach(b => {
+            if (parseInt(b.dataset.val, 10) === state.totalSheep) {
+              b.classList.add('correct');
+            }
+          });
+
+          const groupedTotal = ordered.length * state.groupSize;
+          let finalMsg = '';
+
+          if (freeSheep.length === 0) {
+            playVictorySound();
+            spawnConfetti();
+            const guessBonus = state.selectedGuess === state.totalSheep ? 'Hai indovinato! ' : '';
+            finalMsg = `🎉 ${guessBonus}Hai formato ${ordered.length} gruppi da ${state.groupSize}: in tutto ci sono ${state.totalSheep} pecore!`;
+            speakText(`${guessBonus}In tutto ci sono ${state.totalSheep} pecore!`);
+          } else {
+            state.highlightFreeSheep = true;
+            freeSheep.forEach(s => s.bounceAmp = 1);
+            const extraChip = document.createElement('span');
+            extraChip.className = 'skip-chip extra';
+            extraChip.textContent = `+ ${freeSheep.length} libere = ${state.totalSheep}`;
+            skipSequenceEl.appendChild(extraChip);
+
+            finalMsg = `🔍 Nei gruppi ci sono ${groupedTotal} pecore e ${freeSheep.length} sono ancora libere: in tutto sono ${state.totalSheep}!`;
+            speakText(`In tutto ci sono ${state.totalSheep} pecore, ma ${freeSheep.length} sono ancora fuori dai gruppi.`);
+          }
+
+          verifyTitle.textContent = finalMsg;
+          updateUI();
+        }, endDelay);
+        state.skipTimers.push(endTimer);
+      }
+
+      function spawnConfetti() {
+        state.confetti = [];
+        const colors = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#a855f7', '#ec4899'];
+        for (let i = 0; i < 90; i++) {
+          state.confetti.push({
+            x: Math.random() * canvasWidth,
+            y: -20 - Math.random() * canvasHeight * 0.5,
+            vx: (Math.random() - 0.5) * 2.4,
+            vy: 2.2 + Math.random() * 3.2,
+            size: 6 + Math.random() * 6,
+            color: colors[i % colors.length],
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.16
+          });
+        }
+      }
+
+      // --- AGGIORNAMENTO UI (SENZA SPOILER DEL TOTALE) ---
+      function updateUI() {
+        // Badge modalità
+        modeBadge.textContent = state.groupSize === 5 ? '🖐️ Gruppi da 5' : '🙌 Gruppi da 10';
+        modeBadge.classList.toggle('mode-10', state.groupSize === 10);
+
+        // Badge mistero o rivelato
+        if (state.totalRevealed) {
+          mysteryBadge.textContent = `✅ In tutto sono ${state.totalSheep} pecore!`;
+          mysteryBadge.classList.add('revealed');
+        } else {
+          mysteryBadge.textContent = '❓ Quante pecore sono?';
+          mysteryBadge.classList.remove('revealed');
+        }
+
+        // Contatore SOLO dei gruppi formati finora
+        const formed = state.groups.length;
+        groupsLabel.textContent = `Gruppi da ${state.groupSize} formati:`;
+        groupsCountText.textContent = String(formed);
+        btnUndo.disabled = formed === 0;
+
+        // Pallini solo per i gruppi già formati (non rivela quanti ne mancano!)
+        groupDotsEl.innerHTML = '';
+        state.groups.forEach(g => {
+          const dot = document.createElement('span');
+          dot.className = 'group-dot';
+          dot.style.background = g.color.stroke;
+          dot.textContent = state.groupSize;
+          groupDotsEl.appendChild(dot);
+        });
+      }
+
+      function renderPalette() {
+        colorPaletteEl.innerHTML = '';
+        PALETTE.forEach((c, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `swatch ${idx === state.colorIndex ? 'active' : ''}`;
+          btn.style.backgroundColor = c.stroke;
+          btn.title = `Colore ${c.name}`;
+          btn.setAttribute('aria-label', `Colore ${c.name}`);
+          btn.addEventListener('click', () => {
+            state.colorIndex = idx;
+            renderPalette();
+          });
+          colorPaletteEl.appendChild(btn);
+        });
+      }
+
+      // --- DISEGNO PECORELLA E PRATO ---
+      function drawSheep(x, y, r, facing, isGrouped, bounceOffset, highlightFree) {
+        ctx.save();
+        ctx.translate(x, y - bounceOffset);
+
+        // Alone di evidenziazione se verificata e rimasta fuori
+        if (highlightFree && !isGrouped) {
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 1.15, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(239, 68, 68, 0.25)';
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = '#ef4444';
+          ctx.stroke();
+        }
+
+        // Ombra
+        ctx.fillStyle = 'rgba(26, 77, 18, 0.22)';
+        ctx.beginPath();
+        ctx.ellipse(0, r * 0.72 + bounceOffset * 0.35, r * 0.76, r * 0.26, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Zampette
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = Math.max(2, r * 0.14);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.34, r * 0.28);
+        ctx.lineTo(-r * 0.37, r * 0.72);
+        ctx.moveTo(r * 0.22, r * 0.28);
+        ctx.lineTo(r * 0.25, r * 0.72);
+        ctx.stroke();
+
+        // Corpo lanoso
+        ctx.fillStyle = isGrouped ? '#fffbeb' : '#ffffff';
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = Math.max(1.1, r * 0.07);
+        const puffs = [
+          { dx: -r * 0.35, dy: 0, pr: r * 0.44 },
+          { dx: r * 0.25, dy: 0, pr: r * 0.42 },
+          { dx: -r * 0.05, dy: -r * 0.27, pr: r * 0.45 },
+          { dx: -r * 0.05, dy: r * 0.16, pr: r * 0.41 }
+        ];
+        ctx.beginPath();
+        puffs.forEach(p => {
+          ctx.moveTo(p.dx + p.pr, p.dy);
+          ctx.arc(p.dx, p.dy, p.pr, 0, Math.PI * 2);
+        });
+        ctx.fill();
+        ctx.stroke();
+
+        // Testa
+        const headX = facing * r * 0.55;
+        const headY = -r * 0.08;
+        ctx.fillStyle = '#334155';
+        ctx.beginPath();
+        ctx.ellipse(headX, headY, r * 0.32, r * 0.26, facing * 0.15, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Orecchietta
+        ctx.beginPath();
+        ctx.ellipse(headX - facing * r * 0.18, headY - r * 0.14, r * 0.15, r * 0.09, -facing * 0.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Ciuffetto di lana
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(headX - facing * r * 0.04, headY - r * 0.23, r * 0.14, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Occhietto
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(headX + facing * r * 0.1, headY - r * 0.04, r * 0.08, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(headX + facing * r * 0.12, headY - r * 0.04, r * 0.045, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawSmoothPath(points, closePath = true) {
+        if (points.length < 2) return;
+        ctx.beginPath();
+        ctx.moveTo(points[0].nx * canvasWidth, points[0].ny * canvasHeight);
+        for (let i = 1; i < points.length; i++) {
+          ctx.lineTo(points[i].nx * canvasWidth, points[i].ny * canvasHeight);
+        }
+        if (closePath) ctx.closePath();
+      }
+
+      // --- LOOP DI RENDER ---
+      function renderLoop() {
+        ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+
+        // 1. Fiorellini
+        for (const f of state.flowers) {
+          const fx = f.nx * canvasWidth;
+          const fy = f.ny * canvasHeight;
+          ctx.fillStyle = f.color;
+          ctx.beginPath();
+          ctx.arc(fx, fy, f.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#facc15';
+          ctx.beginPath();
+          ctx.arc(fx, fy, f.size * 0.45, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 2. Gruppi completati
+        for (const g of state.groups) {
+          ctx.save();
+          drawSmoothPath(g.points, true);
+          ctx.fillStyle = g.highlight > 0 ? 'rgba(254, 240, 138, 0.48)' : g.color.fill;
+          ctx.fill();
+          ctx.strokeStyle = g.highlight > 0 ? '#eab308' : g.color.stroke;
+          ctx.lineWidth = g.highlight > 0 ? 11 : 8;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 3. Pecore
+        const r = getSheepRadius();
+        for (const s of state.sheep) {
+          let bounceOffset = 0;
+          if (s.bounceAmp > 0.01) {
+            s.bouncePhase += 0.25;
+            bounceOffset = Math.abs(Math.sin(s.bouncePhase)) * 12 * s.bounceAmp;
+            s.bounceAmp *= 0.94;
+          } else {
+            s.bounceAmp = 0;
+          }
+          drawSheep(
+            s.nx * canvasWidth,
+            s.ny * canvasHeight,
+            r,
+            s.facing,
+            s.groupedBy !== null,
+            bounceOffset,
+            state.highlightFreeSheep
+          );
+        }
+
+        // 4. Bollini '5' o '10' sopra ogni gruppo
+        for (const g of state.groups) {
+          const cx = g.centroid.nx * canvasWidth;
+          const cy = g.centroid.ny * canvasHeight;
+          const badgeR = g.highlight > 0 ? 21 : 16;
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cx, cy, badgeR, 0, Math.PI * 2);
+          ctx.fillStyle = g.highlight > 0 ? '#eab308' : g.color.stroke;
+          ctx.fill();
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = '#ffffff';
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = `700 ${g.highlight > 0 ? 19 : 15}px Fredoka, Nunito, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(String(state.groupSize), cx, cy + 1);
+          ctx.restore();
+        }
+
+        // 5. Tratto in corso
+        if (state.isDrawing && state.currentPath.length > 1) {
+          ctx.save();
+          const activeColor = PALETTE[state.colorIndex];
+          drawSmoothPath(state.currentPath, false);
+          ctx.strokeStyle = activeColor.stroke;
+          ctx.lineWidth = 8.5;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.stroke();
+
+          const first = state.currentPath[0];
+          const last = state.currentPath[state.currentPath.length - 1];
+          ctx.beginPath();
+          ctx.setLineDash([7, 7]);
+          ctx.lineWidth = 3.5;
+          ctx.strokeStyle = activeColor.stroke;
+          ctx.globalAlpha = 0.55;
+          ctx.moveTo(last.nx * canvasWidth, last.ny * canvasHeight);
+          ctx.lineTo(first.nx * canvasWidth, first.ny * canvasHeight);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 6. Tratto errato che svanisce
+        if (state.rejectedPath) {
+          const rp = state.rejectedPath;
+          rp.flashTime += 0.25;
+          rp.alpha -= 0.025;
+          if (rp.alpha <= 0) {
+            state.rejectedPath = null;
+          } else {
+            ctx.save();
+            drawSmoothPath(rp.points, true);
+            ctx.strokeStyle = rp.color;
+            ctx.globalAlpha = rp.alpha * (0.6 + 0.4 * Math.sin(rp.flashTime * 2));
+            ctx.lineWidth = 8.5;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        // 7. Coriandoli
+        if (state.confetti.length > 0) {
+          for (let i = state.confetti.length - 1; i >= 0; i--) {
+            const c = state.confetti[i];
+            c.x += c.vx;
+            c.y += c.vy;
+            c.rot += c.vrot;
+            ctx.save();
+            ctx.translate(c.x, c.y);
+            ctx.rotate(c.rot);
+            ctx.fillStyle = c.color;
+            ctx.fillRect(-c.size / 2, -c.size / 2, c.size, c.size * 0.65);
+            ctx.restore();
+            if (c.y > canvasHeight + 30) state.confetti.splice(i, 1);
+          }
+        }
+
+        requestAnimationFrame(renderLoop);
+      }
+
+      // --- PANNELLO DOCENTE ---
+      function renderTeacherModalControls() {
+        modalMode5.classList.toggle('active', draftGroupSize === 5);
+        modalMode10.classList.toggle('active', draftGroupSize === 10);
+        modalMode10.classList.toggle('mode-10', draftGroupSize === 10);
+
+        tensGrid.innerHTML = '';
+        TENS.forEach(val => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `ten-btn ${val === draftTotal ? 'active' : ''}`;
+          btn.textContent = val;
+          btn.addEventListener('click', () => {
+            draftTotal = val;
+            renderTeacherModalControls();
+          });
+          tensGrid.appendChild(btn);
+        });
+
+        toggleHelpBtn.textContent = state.helpMode ? 'ON' : 'OFF';
+        toggleHelpBtn.classList.toggle('on', state.helpMode);
+
+        toggleAudioBtn.textContent = state.audioEnabled ? 'ON' : 'OFF';
+        toggleAudioBtn.classList.toggle('on', state.audioEnabled);
+      }
+
+      btnOpenTeacher.addEventListener('click', () => {
+        draftTotal = state.totalSheep;
+        draftGroupSize = state.groupSize;
+        renderTeacherModalControls();
+        teacherModal.classList.add('open');
+      });
+
+      btnCloseModal.addEventListener('click', () => {
+        teacherModal.classList.remove('open');
+      });
+
+      teacherModal.addEventListener('click', (e) => {
+        if (e.target === teacherModal) teacherModal.classList.remove('open');
+      });
+
+      modalMode5.addEventListener('click', () => {
+        draftGroupSize = 5;
+        renderTeacherModalControls();
+      });
+
+      modalMode10.addEventListener('click', () => {
+        draftGroupSize = 10;
+        renderTeacherModalControls();
+      });
+
+      btnRandomTen.addEventListener('click', () => {
+        const randomVal = TENS[Math.floor(Math.random() * TENS.length)];
+        draftTotal = randomVal;
+        renderTeacherModalControls();
+        playTone(620, 0.1, 'triangle', 0.12);
+      });
+
+      toggleHelpBtn.addEventListener('click', () => {
+        state.helpMode = !state.helpMode;
+        renderTeacherModalControls();
+      });
+
+      toggleAudioBtn.addEventListener('click', () => {
+        state.audioEnabled = !state.audioEnabled;
+        renderTeacherModalControls();
+      });
+
+      btnApplyTeacher.addEventListener('click', () => {
+        state.groupSize = draftGroupSize;
+        state.totalSheep = draftTotal;
+        teacherModal.classList.remove('open');
+        generateSheep();
+        showToast(`Nuova sfida pronta! Raggruppa per ${state.groupSize} e scopri quante sono! 🐑`, 'success', 2800);
+      });
+
+      // --- EVENTI BARRA INFERIORE E VERIFICA ---
+      btnUndo.addEventListener('click', () => {
+        if (state.groups.length === 0) return;
+        closeVerifyBar();
+        const removed = state.groups.pop();
+        state.sheep.forEach(s => {
+          if (s.groupedBy === removed.id) s.groupedBy = null;
+        });
+        state.totalRevealed = false;
+        updateUI();
+        showToast('Ultimo gruppo annullato.', 'hint', 1800);
+      });
+
+      btnClear.addEventListener('click', () => {
+        closeVerifyBar();
+        state.groups = [];
+        state.confetti = [];
+        state.totalRevealed = false;
+        state.sheep.forEach(s => s.groupedBy = null);
+        updateUI();
+        showToast('Recinto pulito! Riprova a raggruppare.', 'hint', 2000);
+      });
+
+      btnShuffle.addEventListener('click', () => {
+        generateSheep();
+        showToast('Pecore mescolate nel prato! 🐑', 'success', 1800);
+      });
+
+      btnVerify.addEventListener('click', () => {
+        openVerifyBar(false);
+      });
+
+      btnCloseVerify.addEventListener('click', closeVerifyBar);
+      btnSkipCount.addEventListener('click', runSkipCountingAndReveal);
+
+      window.addEventListener('resize', resizeCanvas);
+
+      // --- AVVIO ---
+      window.addEventListener('load', () => {
+        resizeCanvas();
+        renderPalette();
+        generateSheep();
+        requestAnimationFrame(renderLoop);
+      });
+    })();
+  </script>
+</body>
+</html>
